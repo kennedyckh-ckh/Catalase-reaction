@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><base href="https://d16ilfvy4mv02r.cloudfront.net/workspaces/9dEyy0ewPiBPSCcyqH5DH785VvsZdjId/29071900-3f6b-412a-932c-c0136ed7a606/files/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalase &amp; Hydrogen Peroxide — Oxygen Release Investigation</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --faint:#94a3b8; --line:#e2e8f0; --bg:#eef2f7;
+    --panel:#ffffff; --teal:#0d9488; --teal-d:#0f766e; --amber:#d97706;
+    --blue:#2563eb; --green:#16a34a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  }
+  /* ---------- header ---------- */
+  header{
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+    padding:12px 20px 10px; background:linear-gradient(180deg,#ffffff,#f8fafc);
+    border-bottom:1px solid var(--line);
+  }
+  header h1{margin:0; font-size:16.5px; letter-spacing:-.01em}
+  header p{margin:2px 0 0; font-size:11.5px; color:var(--muted); max-width:640px}
+  .controls{margin-left:auto; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .btn{
+    font:inherit; font-size:12px; font-weight:500; padding:6px 11px; border-radius:8px;
+    border:1px solid var(--line); background:#fff; color:#334155; cursor:pointer;
+    transition:.15s; white-space:nowrap;
+  }
+  .btn:hover{background:#f1f5f9; border-color:#cbd5e1}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--teal-d); border-color:var(--teal-d); color:#fff}
+  .btn.primary:hover{background:#0d5f59}
+
+  /* ---------- layout ---------- */
+  main{
+    flex:1; min-height:0; display:grid; gap:12px; padding:12px 18px 16px;
+    grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+  }
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 26px -22px rgba(15,23,42,.5);
+    padding:10px 14px 12px; display:flex; flex-direction:column; min-height:0; overflow:hidden;
+  }
+  .panel h2{
+    margin:0 0 6px; font-size:10.5px; font-weight:700; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--muted);
+    display:flex; align-items:center; gap:8px; flex:none;
+  }
+  .panel h2 .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:17px; height:17px; border-radius:5px; background:#e6f4f1; color:var(--teal-d);
+    font-size:10px; letter-spacing:0;
+  }
+  .panel h2 .hint{
+    margin-left:auto; font-size:10px; text-transform:none; letter-spacing:0;
+    font-weight:500; color:var(--faint);
+  }
+  .ph-tools{display:flex; align-items:center; gap:4px; flex:none}
+  .icon-btn{
+    width:19px; height:19px; padding:0; display:inline-flex; align-items:center; justify-content:center;
+    font:inherit; font-size:11px; line-height:1; color:var(--muted); background:transparent;
+    border:1px solid transparent; border-radius:5px; cursor:pointer; transition:.15s;
+  }
+  .icon-btn:hover{background:#f1f5f9; color:#334155; border-color:var(--line)}
+  .icon-btn:active{transform:translateY(1px)}
+  .icon-btn:focus-visible{outline:2px solid #99f6e4; outline-offset:1px}
+  .icon-btn[aria-pressed="true"]{background:#e6f4f1; color:var(--teal-d); border-color:#c7e9e1}
+
+  /* ---------- panel layout modes ---------- */
+  .panel.is-hidden{display:none}
+  main.vis-1{grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr)}
+  main.vis-2{grid-template-rows:minmax(0,1fr)}
+  main.vis-3 .panel.wide{grid-column:1/-1}
+  main.max-mode{grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr)}
+  main.max-mode .panel{display:none}
+  main.max-mode .panel.is-maxed{display:flex; grid-area:1/1/-1/-1}
+
+  /* ---------- hide / restore tray ---------- */
+  .restore-tray{
+    position:fixed; left:18px; bottom:14px; z-index:40;
+    display:flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:calc(100vw - 36px);
+    padding:5px 8px; background:rgba(255,255,255,.97); border:1px solid var(--line);
+    border-radius:999px; box-shadow:0 8px 24px -12px rgba(15,23,42,.45);
+  }
+  .restore-tray[hidden]{display:none}
+  .restore-tray .tray-lab{
+    font-size:9px; letter-spacing:.06em; text-transform:uppercase; font-weight:700;
+    color:var(--faint); padding:0 2px;
+  }
+  .tray-btn{
+    font:inherit; font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px;
+    border:1px solid var(--line); background:#fff; color:#334155; cursor:pointer; white-space:nowrap;
+  }
+  .tray-btn:hover{background:#f1f5f9; border-color:#cbd5e1}
+  .tray-btn:focus-visible{outline:2px solid #99f6e4; outline-offset:1px}
+  .tray-btn.all{background:var(--teal-d); border-color:var(--teal-d); color:#fff}
+  .tray-btn.all:hover{background:#0d5f59}
+  body.tray-on main{padding-bottom:50px}
+
+  /* ---------- panel 1 ---------- */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; flex:none}
+  .stat{
+    background:#f8fafc; border:1px solid #eef2f7; border-radius:9px; padding:5px 9px 6px;
+  }
+  .stat span{display:block; font-size:9.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); font-weight:600}
+  .stat b{font-size:16px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.02em; color:#0f172a}
+  .stat b em{font-style:normal; font-size:9.5px; font-weight:600; color:var(--faint); margin-left:3px}
+  .stat.accent{background:#effaf7; border-color:#d5f2ea}
+  .stat.accent b{color:var(--teal-d)}
+
+  .syringe-wrap{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:2px 0}
+  #syringe{width:100%; height:100%; max-height:330px; overflow:visible}
+
+  .timebar{display:flex; align-items:center; gap:10px; flex:none; padding-top:6px; border-top:1px dashed var(--line)}
+  .timebar label{font-size:9.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); font-weight:600; white-space:nowrap}
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; flex:1; height:4px; border-radius:3px;
+    background:linear-gradient(90deg,#cbd5e1,#e2e8f0); outline:none; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:14px; height:14px; border-radius:50%;
+    background:#fff; border:2.5px solid var(--teal-d); cursor:grab; box-shadow:0 1px 4px rgba(15,23,42,.25);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:13px; height:13px; border-radius:50%; background:#fff;
+    border:2.5px solid var(--teal-d); cursor:grab; box-shadow:0 1px 4px rgba(15,23,42,.25);
+  }
+  .note{font-size:10px; color:var(--muted); margin:6px 0 0; line-height:1.35; flex:none}
+  .note b{color:#334155; font-weight:600}
+
+  /* ---------- panel 2 ---------- */
+  .table-wrap{flex:1; min-height:0; overflow:auto; border:1px solid var(--line); border-radius:10px; scrollbar-width:thin}
+  table{width:100%; height:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums}
+  thead th{
+    position:sticky; top:0; z-index:2; background:#f8fafc; color:var(--muted);
+    font-size:9.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+    padding:5px 4px; border-bottom:1px solid var(--line); text-align:center; line-height:1.2;
+  }
+  thead th span{display:block; font-size:8.5px; letter-spacing:.04em; color:var(--faint); font-weight:600; text-transform:none}
+  thead th:first-child{text-align:left; padding-left:10px; width:44px}
+  tbody td{padding:0; border-bottom:1px solid #f1f5f9; text-align:center; height:20px}
+  tbody tr:last-child td{border-bottom:none}
+  tbody td.tt{text-align:left; padding-left:10px; color:#475569; font-weight:600; font-size:11.5px}
+  tbody tr{cursor:pointer; transition:background .12s}
+  tbody tr:hover{background:#f8fafc}
+  tbody tr.active{background:#effaf7}
+  tbody tr.row0{background:#fbfcfe; cursor:default}
+  tbody tr.row0 td.tt{color:var(--faint)}
+  tbody td input{
+    width:100%; height:20px; border:none; background:transparent; text-align:center;
+    font:inherit; font-size:12.5px; font-weight:600; color:#0f172a;
+    font-variant-numeric:tabular-nums; outline:none; border-radius:6px;
+    -moz-appearance:textfield;
+  }
+  tbody td input::-webkit-outer-spin-button, tbody td input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  tbody td input:hover{background:#f1f5f9}
+  tbody td input:focus{background:#e6f4f1; box-shadow:inset 0 0 0 1.5px var(--teal)}
+  tbody td input.warn{color:#b91c1c; background:#fef2f2; box-shadow:inset 0 0 0 1.5px #fca5a5}
+  tbody td input:disabled{color:#64748b; cursor:default; background:transparent}
+  tbody td.c-o2{font-weight:650; color:var(--teal-d)}
+  tbody td.c-d, tbody td.c-r{color:#475569}
+  tbody td .dash{color:#cbd5e1}
+  tr.active td.c-o2{color:#0f766e}
+
+  .tbl-foot{display:flex; gap:8px; padding-top:8px; flex:none}
+  .tbl-foot > div{flex:1; background:#f8fafc; border:1px solid #eef2f7; border-radius:9px; padding:4px 9px 5px}
+  .tbl-foot span{display:block; font-size:9px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); font-weight:600}
+  .tbl-foot b{font-size:13px; font-weight:650; font-variant-numeric:tabular-nums; color:#0f172a}
+  .tbl-foot b em{font-style:normal; font-size:9px; font-weight:600; color:var(--faint); margin-left:2px}
+  .tbl-foot .hi b{color:var(--teal-d)}
+
+  /* ---------- panel 3 ---------- */
+  .canvas-wrap{flex:1; min-height:0; position:relative; border-radius:10px; overflow:hidden; background:#fbfdfe; border:1px solid #f1f5f9}
+  #sim{position:absolute; inset:0; width:100%; height:100%; display:block}
+  .sim-foot{display:flex; align-items:center; gap:12px; flex:none; padding-top:7px; flex-wrap:wrap}
+  .legend{display:flex; gap:11px; flex-wrap:wrap; font-size:10px; color:var(--muted)}
+  .legend span{display:inline-flex; align-items:center; gap:4px; white-space:nowrap}
+  .legend i{width:8px; height:8px; border-radius:50%; display:inline-block}
+  .legend i.teal{background:var(--teal); border-radius:3px}
+  .legend i.amber{background:#f59e0b}
+  .legend i.blue{background:#60a5fa}
+  .legend i.green{background:#4ade80}
+  .chip{display:flex; align-items:baseline; gap:5px; background:#f8fafc; border:1px solid #eef2f7;
+    border-radius:7px; padding:2px 8px 3px; white-space:nowrap}
+  .chip span{font-size:9px; letter-spacing:.04em; text-transform:uppercase; color:var(--faint); font-weight:600}
+  .chip b{font-size:11.5px; font-weight:650; color:#334155; font-variant-numeric:tabular-nums}
+  .eq{margin-left:auto; font-size:10.5px; color:#475569; background:#f8fafc; border:1px solid #eef2f7; border-radius:7px; padding:3px 8px; white-space:nowrap}
+  .eq b{color:var(--teal-d); font-weight:600}
+
+  /* ---------- panel 4 ---------- */
+  .chart-block{flex:1; min-height:0; display:flex; flex-direction:column; position:relative}
+  .chart-block + .chart-block{margin-top:4px; padding-top:6px; border-top:1px dashed var(--line)}
+  .cap{font-size:9.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--faint); font-weight:600; flex:none; margin-bottom:1px}
+  .cap em{font-style:normal; text-transform:none; letter-spacing:0; color:#94a3b8; font-weight:500; font-size:9.5px}
+  .chart{flex:1; min-height:72px; position:relative}
+  .chart svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+
+  .series-row{display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex:none; margin:0 0 7px}
+  .ser{
+    position:relative; display:inline-flex; align-items:center; gap:5px; padding:3px 9px 3px 7px;
+    border:1px solid var(--line); border-radius:999px; background:#f8fafc;
+    font-size:10.5px; font-weight:600; color:var(--muted); cursor:pointer; user-select:none; transition:.15s;
+  }
+  .ser:hover{background:#f1f5f9; border-color:#cbd5e1}
+  .ser input{position:absolute; opacity:0; width:1px; height:1px; margin:0}
+  .ser .sw{width:9px; height:9px; border-radius:3px; flex:none; display:inline-block}
+  .ser .sw.data{background:var(--teal-d)}
+  .ser .sw.rate{background:#f59e0b}
+  .ser .sw.model{width:12px; height:0; border-radius:0; background:transparent; border-top:2px dashed #818cf8}
+  .ser.is-on{color:var(--teal-d); background:#effaf7; border-color:#c7e9e1}
+  .ser:focus-within{outline:2px solid #99f6e4; outline-offset:1px}
+
+  @media (min-width:1081px) and (max-height:880px){
+    header{padding:9px 18px 8px}
+    .panel{padding:9px 12px 11px}
+    .panel h2{margin-bottom:6px}
+    thead th{padding:3px 4px}
+    tbody td{height:16px}
+    tbody td input{height:16px; font-size:12px}
+    .tbl-foot{padding-top:6px}
+    .tbl-foot > div{padding:3px 8px 4px}
+    .tbl-foot b{font-size:12px}
+    .tbl-foot span{font-size:8.5px}
+  }
+  @media (min-width:1081px) and (max-height:800px){
+    tbody td{height:15px}
+    tbody td input{height:15px; font-size:11.5px}
+    thead th{padding:2px 4px}
+    .tbl-foot{padding-top:5px}
+    .tbl-foot > div{padding:2px 8px 3px}
+    .tbl-foot b{font-size:11.5px}
+    .tbl-foot span{font-size:8px}
+    .panel h2{margin-bottom:5px}
+  }
+  @media (max-width:1080px){
+    body{height:auto; overflow:auto}
+    main{grid-template-columns:1fr; grid-template-rows:none; height:auto}
+    main.vis-1, main.vis-2, main.vis-3{grid-template-columns:1fr; grid-template-rows:none; height:auto}
+    main.vis-3 .panel.wide{grid-column:auto}
+    .panel{height:auto; min-height:330px}
+    .canvas-wrap{height:280px; flex:none}
+    #syringe{max-height:230px}
+    main.max-mode{flex:none; height:calc(100vh - 96px); min-height:420px}
+    main.max-mode .panel.is-maxed{min-height:0}
+    main.max-mode .canvas-wrap{height:auto; flex:1}
+    main.max-mode #syringe{max-height:none}
+    body.tray-on main{padding-bottom:80px}
+  }
+  @media (max-width:640px){
+    .panel h2 .hint{display:none}
+    .ph-tools{margin-left:auto}
+    header{padding:10px 13px}
+    main{padding:10px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .controls{width:100%; margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Catalase &amp; Hydrogen Peroxide</h1>
+    <p>An investigation of the volume of oxygen released when 1% hydrogen peroxide reacts with 0.05% catalase solution in a capped 10 mL syringe.</p>
+  </div>
+  <div class="controls">
+    <button id="playBtn" class="btn primary">▶ Play</button>
+    <button id="resetTime" class="btn">⟲ Back to 0</button>
+    <button id="exampleBtn" class="btn">Example data</button>
+    <button id="clearBtn" class="btn">Clear data</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ PANEL 1 ============ -->
+  <section class="panel">
+    <h2><span class="num">1</span> Experimental set-up
+      <span class="hint">capped 10 mL syringe</span></h2>
+
+    <div class="stats">
+      <div class="stat"><span>Time</span><b id="s-time">0.0<em>min</em></b></div>
+      <div class="stat"><span>Reading</span><b id="s-vol">3.0<em>mL</em></b></div>
+      <div class="stat accent"><span>O₂ produced</span><b id="s-o2">0.0<em>mL</em></b></div>
+      <div class="stat"><span>Rate</span><b id="s-rate">–<em>mL/min</em></b></div>
+    </div>
+
+    <div class="syringe-wrap">
+      <svg id="syringe" viewBox="0 0 470 196" preserveAspectRatio="xMidYMid meet" role="img"
+           aria-label="Capped 10 mL syringe containing reaction mixture and oxygen gas"></svg>
+    </div>
+
+    <div class="timebar">
+      <label for="timeSlider">Run</label>
+      <input type="range" id="timeSlider" min="0" max="10" step="0.05" value="0" aria-label="Time in minutes">
+      <label id="sliderVal" style="min-width:44px; text-align:right; color:#475569; font-variant-numeric:tabular-nums">0.0 min</label>
+    </div>
+
+    <p class="note">At t = 0 the scale reads <b>3.0 mL</b>: the syringe contains 3.0 mL of reaction mixture and no gas space.
+      Oxygen produced = reading − 3.0 mL.</p>
+  </section>
+
+  <!-- ============ PANEL 2 ============ -->
+  <section class="panel">
+    <h2><span class="num">2</span> Data table <span class="hint">type a reading on each line</span></h2>
+    <div class="table-wrap">
+      <table id="dataTable">
+        <thead>
+          <tr>
+            <th>Time<span>min</span></th>
+            <th>Reading<span>mL</span></th>
+            <th>O₂ produced<span>cumulative, mL</span></th>
+            <th>Rate<span>mL/min</span></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="tbl-foot">
+      <div class="hi"><span>Total O₂</span><b id="f-total">0.0<em>mL</em></b></div>
+      <div><span>Mean rate</span><b id="f-mean">0.00<em>mL/min</em></b></div>
+      <div><span>Peak rate</span><b id="f-peak">0.00<em>mL/min</em></b></div>
+    </div>
+  </section>
+
+  <!-- ============ PANEL 3 ============ -->
+  <section class="panel">
+    <h2><span class="num">3</span> Submicroscopic view
+      <span class="hint" id="simStage">enzyme + substrate → complex → products</span></h2>
+    <div class="canvas-wrap"><canvas id="sim"></canvas></div>
+    <div class="sim-foot">
+      <div class="chip"><span>H₂O₂ left</span><b id="chipSub">100%</b></div>
+      <div class="chip"><span>Activity</span><b id="chipAct">100%</b></div>
+      <div class="legend">
+        <span><i class="teal"></i>catalase</span>
+        <span><i class="amber"></i>H₂O₂</span>
+        <span><i class="blue"></i>H₂O</span>
+        <span><i class="green"></i>O₂</span>
+      </div>
+      <div class="eq">2 H₂O₂ &nbsp;<b>catalase</b>→&nbsp; 2 H₂O + O₂</div>
+    </div>
+  </section>
+
+  <!-- ============ PANEL 4 ============ -->
+  <section class="panel">
+    <h2><span class="num">4</span> Graphs <span class="hint">updates as you enter data</span></h2>
+
+    <div class="series-row" role="group" aria-label="Choose which series to plot">
+      <label class="ser is-on"><input type="checkbox" id="serData" checked><i class="sw data"></i>My data</label>
+      <label class="ser is-on"><input type="checkbox" id="serModel" checked><i class="sw model"></i>Model curve</label>
+      <label class="ser is-on"><input type="checkbox" id="serRate" checked><i class="sw rate"></i>Rate bars</label>
+    </div>
+
+    <div class="chart-block">
+      <div class="cap">Cumulative oxygen volume <em>/ mL</em></div>
+      <div class="chart" id="chartTop"></div>
+    </div>
+    <div class="chart-block">
+      <div class="cap">Rate of oxygen production <em>/ mL min⁻¹</em></div>
+      <div class="chart" id="chartBot"></div>
+    </div>
+  </section>
+</main>
+
+<div id="restoreTray" class="restore-tray" hidden>
+  <span class="tray-lab">Hidden</span>
+  <span id="trayBtns" style="display:contents"></span>
+  <button id="trayAll" class="tray-btn all" type="button">Show all panels</button>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* =========================================================
+   MODEL & STATE
+   ========================================================= */
+var BASE = 3.0;          // scale reading at t = 0  (3.0 mL mixture, no gas space)
+var MIXTURE = 3.0;       // mL of reaction mixture
+var O2MAX = 4.8;         // model: limiting oxygen volume
+var K = 0.40;            // model: decay constant (min^-1)
+var TMAX = 10;           // minutes
+var VMAX = 10;           // syringe capacity
+
+var expectO2     = function(t){ return O2MAX * (1 - Math.exp(-K * t)); };
+var expectRate   = function(t){ return O2MAX * K * Math.exp(-K * t); };
+var expectRead   = function(t){ return BASE + expectO2(t); };
+
+var EXAMPLE = [3.0, 4.6, 5.6, 6.4, 6.8, 7.2, 7.4, 7.5, 7.6, 7.7, 7.7];
+
+var rows = [];                    // rows[t] = { t, v }
+var curT = 0;                     // current time on the run slider (min)
+var playing = false;
+var showExpected = true;
+var showData = true;
+var showRate = true;
+
+/* panel management */
+var mainEl = document.querySelector("main");
+var trayEl = document.getElementById("restoreTray");
+var panelEls = [];
+var panelNames = ["Experimental set-up", "Data table", "Submicroscopic view", "Graphs"];
+var maxPanel = null;
+
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+function r1(v){ return Math.round(v * 10) / 10; }
+function fmt(v, n){ return (v === null || v === undefined || !isFinite(v)) ? "–" : v.toFixed(n === undefined ? 1 : n); }
+
+function seed(){
+  var i;
+  if(!rows.length){ rows = EXAMPLE.map(function(v, i){ return { t: i, v: v }; }); return; }
+  for(i = 0; i <= TMAX; i++) rows[i].v = EXAMPLE[i];
+}
+function clearAll(){
+  var i;
+  if(!rows.length){ rows = EXAMPLE.map(function(v, i){ return { t: i, v: i === 0 ? BASE : null }; }); return; }
+  for(i = 0; i <= TMAX; i++) rows[i].v = (i === 0 ? BASE : null);
+}
+
+/* Reading at time t, interpolated from the student's data (falls back to the model). */
+function readingAt(t){
+  var pts = rows.filter(function(r){ return r.v !== null && r.v !== undefined; });
+  if(!pts.length) return expectRead(t);
+  if(t <= pts[0].t) return pts[0].v;
+  for(var i = 1; i < pts.length; i++){
+    var a = pts[i-1], b = pts[i];
+    if(t <= b.t){
+      var span = b.t - a.t;
+      if(span <= 0) return b.v;
+      return a.v + (b.v - a.v) * ((t - a.t) / span);
+    }
+  }
+  return pts[pts.length - 1].v;
+}
+function o2At(t){ return Math.max(0, readingAt(t) - BASE); }
+
+function rateAt(t){
+  var pts = rows.filter(function(r){ return r.v !== null && r.v !== undefined; });
+  for(var i = 1; i < pts.length; i++){
+    if(t >= pts[i-1].t && t <= pts[i].t && pts[i].t > pts[i-1].t){
+      return (pts[i].v - pts[i-1].v) / (pts[i].t - pts[i-1].t);
+    }
+  }
+  /* no measurement covering this time: no change after the last reading */
+  if(pts.length && t > pts[pts.length - 1].t) return 0;
+  return expectRate(t);
+}
+
+/* =========================================================
+   PANEL TOOLS — enlarge, hide, restore
+   ========================================================= */
+function buildPanelTools(){
+  panelEls = Array.prototype.slice.call(document.querySelectorAll("main > .panel"));
+  panelEls.forEach(function(panel, idx){
+    var h2 = panel.querySelector("h2");
+    var tools = document.createElement("div");
+    tools.className = "ph-tools";
+
+    var ex = document.createElement("button");
+    ex.type = "button";
+    ex.className = "icon-btn expand-btn";
+    ex.textContent = "⤢";
+    ex.setAttribute("aria-label", "Enlarge panel " + (idx + 1));
+    ex.setAttribute("aria-pressed", "false");
+    ex.title = "Enlarge panel";
+
+    var hd = document.createElement("button");
+    hd.type = "button";
+    hd.className = "icon-btn hide-btn";
+    hd.textContent = "✕";
+    hd.setAttribute("aria-label", "Hide panel " + (idx + 1));
+    hd.title = "Hide panel";
+
+    tools.appendChild(ex);
+    tools.appendChild(hd);
+    h2.appendChild(tools);
+
+    panel.setAttribute("data-panel", idx);
+    panel.setAttribute("data-name", panelNames[idx]);
+
+    ex.addEventListener("click", function(){ toggleMax(panel); });
+    hd.addEventListener("click", function(){ hidePanel(panel); });
+  });
+}
+
+function setMax(panel){
+  var eb, prev = maxPanel;
+  if(prev){
+    prev.classList.remove("is-maxed");
+    eb = prev.querySelector(".expand-btn");
+    if(eb){
+      eb.textContent = "⤢";
+      eb.setAttribute("aria-pressed", "false");
+      eb.setAttribute("aria-label", "Enlarge panel " + (Number(prev.getAttribute("data-panel")) + 1));
+      eb.title = "Enlarge panel";
+    }
+  }
+  maxPanel = panel;
+  if(panel){
+    panel.classList.add("is-maxed");
+    eb = panel.querySelector(".expand-btn");
+    if(eb){
+      eb.textContent = "⤡";
+      eb.setAttribute("aria-pressed", "true");
+      eb.setAttribute("aria-label", "Restore panel " + (Number(panel.getAttribute("data-panel")) + 1));
+      eb.title = "Restore panel";
+    }
+    mainEl.classList.add("max-mode");
+  } else {
+    mainEl.classList.remove("max-mode");
+  }
+  updateLayout();
+  reflowPanels();
+}
+
+function toggleMax(panel){
+  setMax(maxPanel === panel ? null : panel);
+}
+
+function hidePanel(panel){
+  if(maxPanel === panel) setMax(null);
+  panel.classList.add("is-hidden");
+  updateLayout();
+  reflowPanels();
+}
+
+function showPanel(panel){
+  panel.classList.remove("is-hidden");
+  updateLayout();
+  reflowPanels();
+}
+
+function showAllPanels(){
+  panelEls.forEach(function(p){ p.classList.remove("is-hidden"); });
+  updateLayout();
+  reflowPanels();
+}
+
+function buildTray(hidden){
+  var btns = document.getElementById("trayBtns");
+  btns.innerHTML = "";
+  hidden.forEach(function(p){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "tray-btn";
+    b.textContent = "Show " + (Number(p.getAttribute("data-panel")) + 1) + " · " + p.getAttribute("data-name");
+    b.addEventListener("click", function(){ showPanel(p); });
+    btns.appendChild(b);
+  });
+}
+
+function updateLayout(){
+  var hidden = [], visible = [];
+  panelEls.forEach(function(p){
+    if(p.classList.contains("is-hidden")) hidden.push(p); else visible.push(p);
+    p.classList.remove("wide");
+  });
+  mainEl.classList.remove("vis-1", "vis-2", "vis-3");
+  if(visible.length === 3) visible[2].classList.add("wide");
+  if(visible.length >= 1 && visible.length <= 3) mainEl.classList.add("vis-" + visible.length);
+
+  var showTray = hidden.length > 0 && !maxPanel;
+  trayEl.hidden = !showTray;
+  document.body.classList.toggle("tray-on", showTray);
+  if(showTray) buildTray(hidden);
+}
+
+/* Let the ResizeObserver settle, then force the canvas + charts to pick up
+   the new size immediately (display:none panels report zero until re-shown). */
+function reflowPanels(){
+  requestAnimationFrame(function(){
+    sizeCanvas();
+    paintCharts();
+    drawSim();
+  });
+}
+
+/* =========================================================
+   PANEL 1 — SYRINGE
+   ========================================================= */
+var svg = document.getElementById("syringe");
+var S = { x0: 46, px: 32, top: 48, bot: 128 };   // 10 mL over 320 px
+var BARREL_R = S.x0 + VMAX * S.px;               // 366
+var xV = function(v){ return S.x0 + v * S.px; };
+
+function txt(x, y, s, fill, size, anchor, weight){
+  return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="' + fill +
+         '" font-size="' + (size || 9) + '" font-weight="' + (weight || 500) +
+         '" text-anchor="' + (anchor || "middle") + '">' + s + '</text>';
+}
+
+function buildSyringe(){
+  var i, x, major, s = "";
+
+  s += '<defs>' +
+    '<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#f7fafc"/>' +
+      '<stop offset="1" stop-color="#e6edf5"/></linearGradient>' +
+    '<linearGradient id="liq" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#fde9a8"/><stop offset="0.55" stop-color="#fbc95c"/>' +
+      '<stop offset="1" stop-color="#e8a92b"/></linearGradient>' +
+    '<linearGradient id="gasg" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#e9fbf3"/><stop offset="1" stop-color="#d2f2e4"/></linearGradient>' +
+    '<linearGradient id="pmetal" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#f1f5fa"/><stop offset="0.55" stop-color="#dbe4ee"/>' +
+      '<stop offset="1" stop-color="#c6d2e0"/></linearGradient>' +
+    '<clipPath id="gasClip"><rect id="gasClipRect" x="142" y="48" width="0" height="80"/></clipPath>' +
+    '</defs>';
+
+  /* --- cap + luer tip --- */
+  s += '<rect x="13" y="62" width="16" height="52" rx="3" fill="#475569"/>' +
+       '<rect x="13" y="72" width="16" height="4" fill="#334155" opacity=".55"/>' +
+       '<rect x="13" y="100" width="16" height="4" fill="#334155" opacity=".55"/>' +
+       '<path d="M29 58 L46 54 L46 126 L29 122 Z" fill="#3b4a5f"/>' +
+       '<path d="M29 58 L46 54 L46 60 L29 64 Z" fill="#5b6b80" opacity=".7"/>';
+
+  /* --- barrel --- */
+  s += '<rect x="44" y="46" width="328" height="84" rx="6" fill="url(#glass)" stroke="#b8c4d4" stroke-width="1.4"/>';
+  s += '<rect x="44" y="46" width="328" height="9"  rx="4" fill="#ffffff" opacity=".85"/>';
+  s += '<rect x="44" y="46" width="328" height="84" rx="6" fill="none" stroke="#ffffff" opacity=".5" stroke-width=".8"/>';
+
+  /* --- liquid + gas --- */
+  s += '<rect id="liquidRect" x="46" y="48" width="' + (MIXTURE * S.px) + '" height="80" fill="url(#liq)"/>';
+  s += '<rect id="liquidTop"  x="46" y="48" width="' + (MIXTURE * S.px) + '" height="4" fill="#ffffff" opacity=".45"/>';
+  s += '<rect id="gasRect" x="142" y="48" width="0" height="80" fill="url(#gasg)"/>';
+
+  /* solid plunger body filling the barrel behind the seal */
+  s += '<rect id="plungerBody" x="168" y="50" width="196" height="76" fill="url(#pmetal)" stroke="#cfd9e4" stroke-width=".8"/>';
+  s += '<rect id="plungerBodyHi" x="172" y="86" width="190" height="2" fill="#ffffff" opacity=".55"/>';
+
+  /* bubbles inside the gas space */
+  s += '<g clip-path="url(#gasClip)"><g id="bubbles"></g></g>';
+
+  /* liquid / gas interface */
+  s += '<line id="iface" x1="142" y1="48" x2="142" y2="128" stroke="#e0a52a" stroke-width="1.6"/>';
+
+  /* --- graduations --- */
+  var ticks = "";
+  for(i = 0; i <= 50; i++){
+    x = S.x0 + i * (S.px / 5);
+    major = (i % 5 === 0);
+    ticks += '<line x1="' + x.toFixed(1) + '" y1="48" x2="' + x.toFixed(1) + '" y2="' +
+             (48 + (major ? 15 : 7)) + '" stroke="' + (major ? "#7c8ba1" : "#a9b6c6") +
+             '" stroke-width="' + (major ? 1.1 : 0.8) + '"/>';
+  }
+  for(i = 0; i <= 10; i += 2){
+    ticks += txt(xV(i), 143, i, "#93a1b3", 9, "middle", 600);
+  }
+  ticks += txt(xV(10) + 22, 143, "mL", "#b6c1d0", 8.5, "start", 600);
+  s += ticks;
+
+  /* --- plunger seal (inside barrel) --- */
+  s += '<g id="plunger">' +
+       '<rect id="seal" x="168" y="47" width="13" height="82" rx="3" fill="#5b6b80"/>' +
+       '<rect id="sealTop" x="168" y="47" width="13" height="82" rx="3" fill="#ffffff" opacity=".12"/>' +
+       '<rect id="sealLine" x="173" y="52" width="3" height="72" rx="1.5" fill="#93a1b3" opacity=".7"/>' +
+       '</g>';
+  s += '<rect id="rodOut" x="366" y="84" width="0" height="9" fill="#8d9bad"/>';
+  s += '<rect id="pad" x="366" y="60" width="9" height="57" rx="4" fill="#7e8c9f"/>';
+  s += '<rect id="flange" x="364" y="42" width="11" height="92" rx="4" fill="#c8d3e0" stroke="#b0bdcb" stroke-width=".8"/>';
+
+  /* --- reading indicator --- */
+  s += '<line id="readLine" x1="174" y1="30" x2="174" y2="170" stroke="#0d9488" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>';
+  s += '<g id="readout" transform="translate(174,0)">' +
+       '<rect x="-27" y="8" width="54" height="18" rx="5" fill="#0f766e"/>' +
+       '<text id="readTxt" x="0" y="21" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">3.0 mL</text>' +
+       '</g>';
+
+  /* --- annotations --- */
+  s += '<path d="M46 160 L' + (46 + MIXTURE * S.px) + ' 160" stroke="#d9a441" stroke-width="1"/>' +
+       '<path d="M46 156 L46 164 M' + (46 + MIXTURE * S.px) + ' 156 L' + (46 + MIXTURE * S.px) + ' 164" stroke="#d9a441" stroke-width="1"/>' +
+       txt(46 + MIXTURE * S.px / 2, 174, "3.0 mL reaction mixture", "#a97b12", 9.5, "middle", 600) +
+       txt(46 + MIXTURE * S.px / 2, 184, "1% H₂O₂ + 0.05% catalase", "#b8956a", 8.5, "middle", 500);
+  s += '<g id="gasLabel">' + txt(190, 34, "O₂ gas", "#0e9f6e", 9.5, "middle", 600) + '</g>';
+  s += txt(22, 40, "cap", "#7c8ba1", 9, "middle", 600) +
+       '<path d="M22 44 L22 58" stroke="#c2ccd8" stroke-width=".9"/>';
+  s += '<text x="' + BARREL_R + '" y="186" text-anchor="end" fill="#b6c1d0" font-size="8.5">10 mL syringe — sealed</text>';
+
+  svg.innerHTML = s;
+
+  /* bubbles */
+  var bg = svg.querySelector("#bubbles"), b, r, cx, cy, d;
+  for(b = 0; b < 14; b++){
+    cx = 148 + Math.random() * 210;
+    cy = 56 + Math.random() * 62;
+    r = 1.4 + Math.random() * 2.4;
+    d = (Math.random() * 3).toFixed(2);
+    bg.insertAdjacentHTML("beforeend",
+      '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) +
+      '" fill="#7fd6b0" opacity="' + (0.28 + Math.random() * 0.35).toFixed(2) + '">' +
+      '<animateTransform attributeName="transform" type="translate" values="0 0; 0 -5; 0 0" ' +
+      'dur="' + (3 + Math.random() * 2.4).toFixed(1) + 's" begin="' + d + 's" repeatCount="indefinite"/></circle>');
+  }
+}
+
+var els = {};
+function grabEls(){
+  ["liquidRect","liquidTop","gasRect","gasClipRect","plungerBody","plungerBodyHi","seal","sealTop","sealLine",
+   "rodOut","pad","readLine","readout","readTxt","gasLabel"].forEach(function(id){
+    els[id] = svg.querySelector("#" + id);
+  });
+}
+
+var lastVol = -1;
+function updateSyringe(v){
+  var sealX = xV(v);
+  var gasW = Math.max(0, sealX - 142);
+
+  els.gasRect.setAttribute("width", gasW.toFixed(1));
+  els.gasClipRect.setAttribute("width", gasW.toFixed(1));
+
+  var bodyX = sealX - 2;
+  var bodyW = Math.max(0, BARREL_R - bodyX);
+  els.plungerBody.setAttribute("x", bodyX.toFixed(1));
+  els.plungerBody.setAttribute("width", bodyW.toFixed(1));
+  els.plungerBodyHi.setAttribute("x", (bodyX + 6).toFixed(1));
+  els.plungerBodyHi.setAttribute("width", Math.max(0, bodyW - 12).toFixed(1));
+
+  els.seal.setAttribute("x", (sealX - 6.5).toFixed(1));
+  els.sealTop.setAttribute("x", (sealX - 6.5).toFixed(1));
+  els.sealLine.setAttribute("x", (sealX - 1.5).toFixed(1));
+
+  var rodStart = Math.max(sealX + 6.5, BARREL_R);
+  var padX = sealX + 88;
+  els.rodOut.setAttribute("x", rodStart.toFixed(1));
+  els.rodOut.setAttribute("width", Math.max(0, padX - rodStart).toFixed(1));
+  els.pad.setAttribute("x", padX.toFixed(1));
+  els.pad.setAttribute("opacity", padX > BARREL_R - 4 ? 1 : 0);
+
+  els.readLine.setAttribute("x1", sealX.toFixed(1));
+  els.readLine.setAttribute("x2", sealX.toFixed(1));
+
+  var bx = clamp(sealX, 66, 422);
+  els.readout.setAttribute("transform", "translate(" + bx.toFixed(1) + ",0)");
+  els.readTxt.textContent = fmt(v, 1) + " mL";
+
+  var glx = clamp((142 + sealX) / 2, 160, 340);
+  els.gasLabel.setAttribute("transform", "translate(" + (glx - 190).toFixed(1) + ",0)");
+  els.gasLabel.setAttribute("opacity", gasW > 70 ? 1 : 0);
+
+  lastVol = v;
+}
+
+/* =========================================================
+   PANEL 2 — TABLE
+   ========================================================= */
+var tbody = document.getElementById("tbody");
+
+function buildTable(){
+  var t, tr, inp;
+  var r0 = document.createElement("tr");
+  r0.className = "row0";
+  r0.innerHTML = '<td class="tt">0</td>' +
+    '<td><input type="number" value="3.0" disabled tabindex="-1" aria-label="Initial reading"></td>' +
+    '<td class="c-o2">0.0</td><td class="c-r"><span class="dash">–</span></td>';
+  tbody.appendChild(r0);
+
+  for(t = 1; t <= 10; t++){
+    tr = document.createElement("tr");
+    tr.dataset.t = t;
+    tr.innerHTML = '<td class="tt">' + t + '</td>' +
+      '<td><input type="number" step="0.1" min="3" max="10" inputmode="decimal" ' +
+      'aria-label="Volume of reaction mixture at ' + t + ' minutes"></td>' +
+      '<td class="c-o2"><span class="dash">–</span></td>' +
+      '<td class="c-r"><span class="dash">–</span></td>';
+    tbody.appendChild(tr);
+    inp = tr.querySelector("input");
+    (function(row, index, input){
+      input.addEventListener("input", function(){
+        var raw = input.value.trim();
+        var v = raw === "" ? null : Number(raw);
+        if(v !== null && !isFinite(v)) v = null;
+        if(v !== null){
+          var bad = (v < BASE - 1e-9 || v > VMAX + 1e-9);
+          input.classList.toggle("warn", bad);
+          input.title = bad ? "A 10 mL syringe cannot read below " + fmt(BASE, 1) + " mL or above 10.0 mL" : "";
+          v = clamp(v, BASE, VMAX);
+        } else {
+          input.classList.remove("warn");
+          input.title = "";
+        }
+        row.v = v;
+        refresh();
+      });
+      input.addEventListener("blur", function(){
+        if(row.v !== null && input.value !== "") input.value = fmt(row.v, 1);
+        input.classList.remove("warn");
+        refresh();
+      });
+      input.addEventListener("keydown", function(e){
+        if(e.key === "Enter"){
+          e.preventDefault();
+          var next = tbody.querySelector('tr[data-t="' + (index + 1) + '"] input');
+          if(next) next.focus(); else input.blur();
+        }
+        if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+          e.preventDefault();
+          var d = e.key === "ArrowDown" ? 1 : -1;
+          var cur = parseFloat(input.value);
+          if(isNaN(cur)) cur = BASE;
+          cur = clamp(cur + d * 0.1, BASE, VMAX);
+          input.value = cur.toFixed(1);
+          input.dispatchEvent(new Event("input"));
+        }
+      });
+    })(rows[t], t, inp);
+    (function(rowEl, index){
+      rowEl.addEventListener("click", function(e){
+        if(e.target.tagName === "INPUT") return;
+        setTime(index);
+        pause();
+      });
+    })(tr, t);
+  }
+}
+
+function paintTable(){
+  var cRows = tbody.querySelectorAll("tr");
+  var i, tr, t, row, prev, o2, d, r;
+  for(i = 0; i < cRows.length; i++){
+    tr = cRows[i];
+    t = tr.dataset.t === undefined ? 0 : Number(tr.dataset.t);
+    row = rows[t];
+    if(t === 0) continue;
+    prev = rows[t-1];
+    o2 = row.v === null ? null : row.v - BASE;
+    d = (row.v === null || prev.v === null) ? null : row.v - prev.v;
+    r = d === null ? null : d;  // 1 minute intervals
+
+    tr.querySelector(".c-o2").innerHTML = o2 === null ? '<span class="dash">–</span>' : r1(o2).toFixed(1);
+    tr.querySelector(".c-r").innerHTML  = r  === null ? '<span class="dash">–</span>' : r1(r).toFixed(1);
+
+    var near = Math.abs(curT - t) < 0.5;
+    tr.classList.toggle("active", near && row.v !== null);
+  }
+}
+
+function loadIntoInputs(){
+  var cRows = tbody.querySelectorAll("tr");
+  for(var i = 1; i < cRows.length; i++){
+    var t = Number(cRows[i].dataset.t);
+    var inp = cRows[i].querySelector("input");
+    inp.value = rows[t].v === null ? "" : fmt(rows[t].v, 1);
+    inp.classList.remove("warn");
+  }
+}
+
+function updateFooter(){
+  var last = null, rates = [], i;
+  for(i = 1; i <= 10; i++){
+    if(rows[i].v !== null) last = rows[i].v - BASE;
+    if(rows[i].v !== null && rows[i-1].v !== null) rates.push(rows[i].v - rows[i-1].v);
+  }
+  var peak = rates.length ? Math.max.apply(null, rates) : null;
+  document.getElementById("f-total").innerHTML =
+    (last === null ? "0.0" : r1(last).toFixed(1)) + "<em>mL</em>";
+  document.getElementById("f-mean").innerHTML =
+    (last === null ? "0.00" : (last / 10).toFixed(2)) + "<em>mL/min</em>";
+  document.getElementById("f-peak").innerHTML =
+    (peak === null ? "0.00" : Math.max(0, peak).toFixed(2)) + "<em>mL/min</em>";
+}
+
+/* =========================================================
+   PANEL 4 — CHARTS
+   ========================================================= */
+function axisLabel(x, y, s, anchor, fill, size, weight){
+  return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + (anchor || "middle") +
+         '" fill="' + (fill || "#94a3b8") + '" font-size="' + (size || 9) +
+         '" font-weight="' + (weight || 500) + '">' + s + '</text>';
+}
+
+function drawTop(){
+  var host = document.getElementById("chartTop");
+  var w = host.clientWidth, h = host.clientHeight;
+  if(!w || !h) return;
+  var L = 30, R = 8, T = 8, B = 24;
+  var dataPts = rows.filter(function(r){ return r.v !== null; })
+                    .map(function(r){ return { t: r.t, v: r.v - BASE }; });
+  var maxO2 = 0;
+  if(showData) dataPts.forEach(function(p){ if(p.v > maxO2) maxO2 = p.v; });
+  if(showExpected) maxO2 = Math.max(maxO2, O2MAX);
+  var yMax = Math.max(6, Math.ceil(maxO2 / 2) * 2);
+  var X = function(t){ return L + (t / TMAX) * (w - L - R); };
+  var Y = function(v){ return h - B - (v / yMax) * (h - T - B); };
+  var g = "";
+
+  var step = yMax / 3;
+  for(var i = 0; i <= 3; i++){
+    var vv = step * i;
+    g += '<line x1="' + L + '" y1="' + Y(vv).toFixed(1) + '" x2="' + (w - R) + '" y2="' + Y(vv).toFixed(1) + '" stroke="#eef2f7" stroke-width="1"/>';
+    g += axisLabel(L - 5, Y(vv) + 3, (Math.round(vv * 10) / 10), "end");
+  }
+  for(var t = 0; t <= 10; t += 2){
+    g += '<line x1="' + X(t).toFixed(1) + '" y1="' + T + '" x2="' + X(t).toFixed(1) + '" y2="' + (h - B) + '" stroke="#f4f7fa" stroke-width="1"/>';
+    g += axisLabel(X(t), h - B + 11, t, "middle");
+  }
+  g += '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (h - B) + '" stroke="#cbd5e1"/>';
+  g += '<line x1="' + L + '" y1="' + (h - B) + '" x2="' + (w - R) + '" y2="' + (h - B) + '" stroke="#cbd5e1"/>';
+  g += axisLabel((L + w - R) / 2, h - 4, "time / min", "middle", "#b6c1d0", 8.5);
+
+  if(showExpected){
+    var gp = [];
+    for(var s = 0; s <= 10.0001; s += 0.25) gp.push(X(s).toFixed(1) + "," + Y(expectO2(s)).toFixed(1));
+    g += '<polyline points="' + gp.join(" ") + '" fill="none" stroke="#c7d2fe" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/>';
+  }
+
+  if(showData && dataPts.length > 1){
+    var area = "M" + X(dataPts[0].t).toFixed(1) + "," + Y(0).toFixed(1) + " ";
+    var line = [];
+    dataPts.forEach(function(p){
+      area += "L" + X(p.t).toFixed(1) + "," + Y(p.v).toFixed(1) + " ";
+      line.push(X(p.t).toFixed(1) + "," + Y(p.v).toFixed(1));
+    });
+    area += "L" + X(dataPts[dataPts.length-1].t).toFixed(1) + "," + Y(0).toFixed(1) + " Z";
+    g += '<path d="' + area + '" fill="#0d9488" opacity=".08"/>';
+    g += '<polyline points="' + line.join(" ") + '" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  if(showData && dataPts.length){
+    dataPts.forEach(function(p){
+      g += '<circle cx="' + X(p.t).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="2.8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>';
+    });
+  }
+
+  /* time cursor */
+  var cx = X(curT), cy = Y(o2At(curT));
+  g += '<line x1="' + cx.toFixed(1) + '" y1="' + T + '" x2="' + cx.toFixed(1) + '" y2="' + (h - B) + '" stroke="#d97706" stroke-width="1" stroke-dasharray="2 3" opacity=".55"/>';
+  g += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.6" fill="#d97706" opacity=".9"/>';
+
+  if(!showData && !showExpected){
+    g += axisLabel(w / 2, (T + h - B) / 2 + 3, "No series selected", "middle", "#94a3b8", 10.5, 600);
+  }
+
+  host.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' + g + '</svg>';
+  /* keep text from stretching: re-render with fixed aspect on next frame is complex — instead
+     use preserveAspectRatio none only on shapes; text distortion is avoided by matching viewBox to px size */
+}
+
+function drawBot(){
+  var host = document.getElementById("chartBot");
+  var w = host.clientWidth, h = host.clientHeight;
+  if(!w || !h) return;
+  var L = 34, R = 8, T = 8, B = 24;
+  var intervals = [];
+  for(var i = 1; i <= 10; i++){
+    if(rows[i].v !== null && rows[i-1].v !== null){
+      intervals.push({ a: i - 1, b: i, r: Math.max(0, rows[i].v - rows[i-1].v) });
+    }
+  }
+  var peak = 0;
+  if(showRate) intervals.forEach(function(d){ if(d.r > peak) peak = d.r; });
+  if(showExpected) peak = Math.max(peak, O2MAX * K);
+  var yMax = Math.max(2, Math.ceil((peak + 0.08) / 0.5) * 0.5);
+  var X = function(t){ return L + (t / TMAX) * (w - L - R); };
+  var Y = function(v){ return h - B - (v / yMax) * (h - T - B); };
+  var g = "";
+
+  for(var k = 0; k <= 4; k++){
+    var vv = yMax * k / 4;
+    g += '<line x1="' + L + '" y1="' + Y(vv).toFixed(1) + '" x2="' + (w - R) + '" y2="' + Y(vv).toFixed(1) + '" stroke="#eef2f7"/>';
+    g += axisLabel(L - 5, Y(vv) + 3, (Math.round(vv * 100) / 100), "end");
+  }
+  for(var t = 0; t <= 10; t += 2){
+    g += axisLabel(X(t), h - B + 11, t, "middle");
+  }
+  g += '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (h - B) + '" stroke="#cbd5e1"/>';
+  g += '<line x1="' + L + '" y1="' + (h - B) + '" x2="' + (w - R) + '" y2="' + (h - B) + '" stroke="#cbd5e1"/>';
+  g += axisLabel((L + w - R) / 2, h - 4, "time / min", "middle", "#b6c1d0", 8.5);
+
+  if(showExpected){
+    var gp = [];
+    for(var s = 0; s <= 10.0001; s += 0.25) gp.push(X(s).toFixed(1) + "," + Y(expectRate(s)).toFixed(1));
+    g += '<polyline points="' + gp.join(" ") + '" fill="none" stroke="#c7d2fe" stroke-width="1.6" stroke-dasharray="4 3"/>';
+  }
+
+  intervals.forEach(function(d){
+    if(!showRate) return;
+    var x1 = X(d.a) + 1.2, x2 = X(d.b) - 1.2, y0 = Y(0), y1 = Y(d.r);
+    var isNow = (curT >= d.a && curT < d.b);
+    g += '<rect x="' + x1.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + Math.max(0.5, x2 - x1).toFixed(1) +
+         '" height="' + Math.max(0.5, y0 - y1).toFixed(1) + '" rx="2" fill="' +
+         (isNow ? "#d97706" : "#f59e0b") + '" opacity="' + (isNow ? ".95" : ".42") + '"/>';
+  });
+
+  var cx = X(curT);
+  g += '<line x1="' + cx.toFixed(1) + '" y1="' + T + '" x2="' + cx.toFixed(1) + '" y2="' + (h - B) + '" stroke="#0f766e" stroke-width="1" stroke-dasharray="2 3" opacity=".45"/>';
+
+  if(!showRate && !showExpected){
+    g += axisLabel(w / 2, (T + h - B) / 2 + 3, "No series selected", "middle", "#94a3b8", 10.5, 600);
+  }
+
+  host.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' + g + '</svg>';
+}
+
+/* =========================================================
+   PANEL 3 — PARTICLE SIMULATION
+   ========================================================= */
+var cvs = document.getElementById("sim");
+var ctx = cvs.getContext("2d");
+var CW = 0, CH = 0, HEAD = 0;
+
+var sim = { enz: [], subs: [], prods: [], sparks: [], pops: [], spawnAcc: 0, o2: 0, collected: 0, init: false, started: false, waterSeq: 0, plungerNudge: 0, plungerVel: 0 };
+
+function rnd(a, b){ return a + Math.random() * (b - a); }
+function simDensity(){ return clamp((CW * CH) / 165000, 0.62, 1.6); }
+
+/* The gas headspace strip across the top of the canvas: about a fifth of the
+   height, with a sensible minimum so the barrel + plunger stay readable. */
+function headHeight(){
+  return Math.min(CH * 0.32, Math.max(44, CH * 0.20));
+}
+
+function sizeCanvas(){
+  var rect = cvs.getBoundingClientRect();
+  var nCW = Math.max(40, rect.width);
+  var nCH = Math.max(40, rect.height);
+  var oldCW = CW, oldCH = CH, oldHEAD = HEAD;
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  cvs.width = Math.round(nCW * dpr);
+  cvs.height = Math.round(nCH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  CW = nCW;
+  CH = nCH;
+  HEAD = headHeight();
+
+  /* Keep the scene together when the panel is resized or maximised: remap
+     positions from the old solution zone into the new one. Skip the tiny
+     hidden-panel (display:none) sizes so nothing is squashed while hidden. */
+  if(oldCW >= 120 && oldCH >= 120 && CW >= 120 && CH >= 120 &&
+     (Math.abs(CW - oldCW) > 0.5 || Math.abs(CH - oldCH) > 0.5)){
+    var sx = CW / oldCW;
+    var oldSol = Math.max(1, oldCH - oldHEAD);
+    var newSol = Math.max(1, CH - HEAD);
+    var mapY = function(y){ return HEAD + (y - oldHEAD) * newSol / oldSol; };
+    var mapX = function(x){ return x * sx; };
+    var fixEnz = function(e){
+      e.x = mapX(e.x); e.y = mapY(e.y);
+      e.x = clamp(e.x, e.r + 4, Math.max(e.r + 4, CW - e.r - 4));
+      e.y = clamp(e.y, HEAD + e.r + 10, Math.max(HEAD + e.r + 10, CH - e.r - 4));
+      if(e.state === "bound"){
+        e.siteX = e.x + Math.cos(e.ang) * e.r * 0.62;
+        e.siteY = e.y + Math.sin(e.ang) * e.r * 0.62;
+      }
+    };
+    sim.enz.forEach(fixEnz);
+    sim.subs.forEach(function(s){
+      s.x = clamp(mapX(s.x), s.r + 6, Math.max(s.r + 6, CW - s.r - 6));
+      s.y = clamp(mapY(s.y), HEAD + s.r + 6, Math.max(HEAD + s.r + 6, CH - s.r - 6));
+    });
+    sim.prods.forEach(function(p){
+      p.x = mapX(p.x); p.y = mapY(p.y);
+      var lo = HEAD + p.r + 6;
+      p.x = clamp(p.x, p.r + 6, Math.max(p.r + 6, CW - p.r - 6));
+      p.y = clamp(p.y, p.type === "o" ? HEAD + p.r + 2 : lo, Math.max(lo, CH - p.r - 6));
+    });
+    sim.sparks.forEach(function(sp){ sp.x = mapX(sp.x); sp.y = mapY(sp.y); });
+    sim.pops.forEach(function(po){ po.x = mapX(po.x); po.y = HEAD; });
+  } else if(oldCW < 120 || oldCH < 120){
+    /* Coming back from a hidden (0×0) panel: keep everyone in the solution. */
+    sim.enz.forEach(function(e){
+      e.x = clamp(e.x, e.r + 4, Math.max(e.r + 4, CW - e.r - 4));
+      e.y = clamp(e.y, HEAD + e.r + 10, Math.max(HEAD + e.r + 10, CH - e.r - 4));
+      if(e.state === "bound"){
+        e.siteX = e.x + Math.cos(e.ang) * e.r * 0.62;
+        e.siteY = e.y + Math.sin(e.ang) * e.r * 0.62;
+      }
+    });
+    sim.subs.forEach(function(s){
+      s.x = clamp(s.x, s.r + 6, Math.max(s.r + 6, CW - s.r - 6));
+      s.y = clamp(s.y, HEAD + s.r + 6, Math.max(HEAD + s.r + 6, CH - s.r - 6));
+    });
+    sim.prods.forEach(function(p){
+      var lo = HEAD + p.r + 8;
+      p.x = clamp(p.x, p.r + 6, Math.max(p.r + 6, CW - p.r - 6));
+      p.y = clamp(p.y, p.type === "o" ? HEAD + p.r + 2 : lo, Math.max(lo, CH - p.r - 6));
+    });
+    sim.pops.forEach(function(po){ po.x = clamp(po.x, 12, CW - 12); po.y = HEAD; });
+  }
+}
+
+function initSim(){
+  sim.enz = [];
+  sim.subs = [];
+  sim.prods = [];
+  sim.sparks = [];
+  sim.pops = [];
+  sim.o2 = 0;
+  sim.collected = 0;
+  sim.waterSeq = 0;
+  sim.plungerNudge = 0;
+  sim.plungerVel = 0;
+  var i;
+  var n = Math.max(3, Math.min(8, Math.round(CW * CH / 26000)));
+  var solTop = HEAD + 24;
+  var solBot = Math.max(solTop + 20, CH - 14);
+  for(i = 0; i < n; i++){
+    sim.enz.push({
+      x: rnd(CW * 0.15, CW * 0.85),
+      y: rnd(solTop, solBot),
+      vx: (Math.random() < 0.5 ? -1 : 1) * rnd(34, 58),
+      vy: (Math.random() < 0.5 ? -1 : 1) * rnd(34, 58),
+      ang: rnd(0, Math.PI * 2),
+      spin: rnd(-0.45, 0.45),
+      r: CW < 360 ? 14 : 17,
+      state: "free", timer: 0, cool: 0, pulse: 0
+    });
+  }
+  var start = Math.round(34 * simDensity());
+  for(i = 0; i < start; i++) addSub(true);
+  sim.labelSub = sim.subs[0] || null;
+  if(sim.labelSub) sim.labelSub.labelSample = true;
+  sim.labelEnz = sim.enz[0] || null;
+  sim.init = true;
+}
+
+function addSub(anywhere){
+  sim.subs.push({
+    x: rnd(14, CW - 14),
+    y: rnd(HEAD + 20, Math.max(HEAD + 24, CH - 12)),
+    vx: rnd(-46, 46), vy: rnd(-46, 46),
+    r: 4.6, spin: rnd(-3, 3), a: rnd(0, 6.28)
+  });
+}
+
+/* Remove a substrate without ever removing the stable label sample. */
+function removeOneSub(){
+  if(!sim.subs.length) return;
+  var idx = sim.subs.length - 1;
+  if(sim.subs[idx].labelSample && sim.subs.length > 1) idx = sim.subs.length - 2;
+  sim.subs.splice(idx, 1);
+}
+
+/* Substrate population for the current time (set by the run slider / data). */
+function simTarget(){
+  var progress = clamp(o2At(curT) / O2MAX, 0, 1);
+  return Math.max(4, Math.round(34 * simDensity() * (0.08 + 0.92 * (1 - progress))));
+}
+
+/* Used while paused: jump straight to the population for the selected time
+   without moving anything already on screen. */
+function syncSubPopulation(){
+  if(!sim.init || CW < 120 || CH < 120) return;
+  var target = simTarget();
+  while(sim.subs.length < target && sim.subs.length < 120) addSub(false);
+  while(sim.subs.length > target) removeOneSub();
+}
+
+function updateChips(){
+  var progress = clamp(o2At(curT) / O2MAX, 0, 1);
+  var rem = Math.round(100 * (0.08 + 0.92 * (1 - progress)));
+  document.getElementById("chipSub").textContent = Math.max(4, rem) + "%";
+  var nowRate = Math.max(0, rateAt(curT));
+  var refRate = 0;
+  for(var i = 1; i <= TMAX; i++){
+    if(rows[i].v !== null && rows[i-1].v !== null) refRate = Math.max(refRate, rows[i].v - rows[i-1].v);
+  }
+  if(refRate <= 0) refRate = expectRate(0);
+  var act = clamp(nowRate / Math.max(0.2, refRate), 0.02, 1);
+  document.getElementById("chipAct").textContent = Math.round(act * 100) + "%";
+}
+
+function updateSim(dt){
+  if(!sim.init || CW < 120 || CH < 120) return;
+  var target = simTarget();
+  var i, j, e, s, p;
+
+  /* spring-loaded nudge of the plunger when a bubble enters the gas space */
+  sim.plungerVel += (-sim.plungerNudge * 150 - sim.plungerVel * 14) * dt;
+  sim.plungerNudge += sim.plungerVel * dt;
+  sim.plungerNudge = clamp(sim.plungerNudge, -6, 9);
+  if(Math.abs(sim.plungerNudge) < 0.03 && Math.abs(sim.plungerVel) < 0.3){
+    sim.plungerNudge = 0;
+    sim.plungerVel = 0;
+  }
+
+  /* population control */
+  sim.spawnAcc += dt;
+  if(sim.spawnAcc > 0.09){
+    sim.spawnAcc = 0;
+    if(sim.subs.length < target) addSub(false);
+    else if(sim.subs.length > target) removeOneSub();
+  }
+
+  /* enzymes drift visibly with gentle, wandering velocity */
+  for(i = 0; i < sim.enz.length; i++){
+    e = sim.enz[i];
+    if(e.state === "free"){
+      e.vx += rnd(-30, 30) * dt;
+      e.vy += rnd(-30, 30) * dt;
+      var spd = Math.sqrt(e.vx * e.vx + e.vy * e.vy);
+      if(spd > 78){ e.vx *= 78 / spd; e.vy *= 78 / spd; }
+      else if(spd < 28){
+        if(spd < 4){ e.vx = rnd(-1, 1) * 40; e.vy = rnd(-1, 1) * 40; }
+        else { e.vx *= 28 / spd; e.vy *= 28 / spd; }
+      }
+      e.ang += e.spin * dt;
+    }
+    e.x += e.vx * dt;
+    e.y += e.vy * dt;
+    if(e.x < e.r + 4){ e.x = e.r + 4; e.vx = Math.abs(e.vx); }
+    if(e.x > CW - e.r - 4){ e.x = CW - e.r - 4; e.vx = -Math.abs(e.vx); }
+    if(e.y < HEAD + e.r + 10){ e.y = HEAD + e.r + 10; e.vy = Math.abs(e.vy); }
+    if(e.y > CH - e.r - 4){ e.y = CH - e.r - 4; e.vy = -Math.abs(e.vy); }
+    if(e.cool > 0) e.cool -= dt;
+    if(e.pulse > 0) e.pulse -= dt;
+
+    if(e.state === "bound"){
+      e.timer += dt;
+      e.ang += dt * 0.6;
+      e.siteX = e.x + Math.cos(e.ang) * e.r * 0.62;
+      e.siteY = e.y + Math.sin(e.ang) * e.r * 0.62;
+      if(e.timer > 0.62){
+        /* release: 2 H2O + 1 O2 */
+        var outAng = e.ang;
+        e.state = "free";
+        e.cool = 0.12;
+        sim.sparks.push({ x: e.x, y: e.y, life: 0, max: 0.45 });
+        for(j = 0; j < 2; j++){
+          var dir = outAng + (j === 0 ? -0.9 : 0.9) + rnd(-0.35, 0.35);
+          var wspeed = rnd(34, 62);
+          sim.prods.push({ type: "w",
+                           x: clamp(e.x + Math.cos(dir) * (e.r + 3), 12, CW - 12),
+                           y: clamp(e.y + Math.sin(dir) * (e.r + 3), HEAD + 22, CH - 12),
+                           vx: Math.cos(dir) * wspeed, vy: Math.sin(dir) * wspeed,
+                           life: 0, max: 9.2, r: 4.6, a: rnd(0, 6.28), spin: rnd(-0.9, 0.9),
+                           tag: (sim.waterSeq++ % 3) === 0 });
+        }
+        var gasH = Math.max(40, CH - HEAD);
+        sim.prods.push({ type: "o", x: e.x, y: e.y, vx: rnd(-16, 16),
+                         vy: -Math.max(36, gasH / 2.4) * rnd(0.85, 1.15),
+                         life: 0, max: 6, r: 4.2, a: rnd(0, 6.28) });
+        sim.o2++;
+        e.ang = rnd(0, 6.28);
+      }
+    }
+  }
+
+  /* keep enzymes from stacking on top of each other */
+  for(i = 0; i < sim.enz.length; i++){
+    for(j = i + 1; j < sim.enz.length; j++){
+      var a1 = sim.enz[i], a2 = sim.enz[j];
+      var dxs = a2.x - a1.x, dys = a2.y - a1.y;
+      var ds = Math.sqrt(dxs * dxs + dys * dys) || 0.01;
+      var minD = (a1.r + a2.r) * 1.12;
+      if(ds < minD){
+        var push = (minD - ds) / 2, nx = dxs / ds, ny = dys / ds;
+        a1.x -= nx * push; a1.y -= ny * push;
+        a2.x += nx * push; a2.y += ny * push;
+      }
+    }
+  }
+  /* keep the separation nudge from pushing anyone outside the canvas */
+  for(i = 0; i < sim.enz.length; i++){
+    e = sim.enz[i];
+    e.x = clamp(e.x, e.r + 4, CW - e.r - 4);
+    e.y = clamp(e.y, e.r + 4, CH - e.r - 4);
+  }
+
+  /* substrate motion */
+  for(i = 0; i < sim.subs.length; i++){
+    s = sim.subs[i];
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    s.a += s.spin * dt;
+    if(s.x < s.r + 6){ s.x = s.r + 6; s.vx = Math.abs(s.vx); }
+    if(s.x > CW - s.r - 6){ s.x = CW - s.r - 6; s.vx = -Math.abs(s.vx); }
+    if(s.y < HEAD + s.r + 6){ s.y = HEAD + s.r + 6; s.vy = Math.abs(s.vy); }
+    if(s.y > CH - s.r - 6){ s.y = CH - s.r - 6; s.vy = -Math.abs(s.vy); }
+  }
+
+  /* binding (enzyme–substrate complex) */
+  for(i = 0; i < sim.enz.length; i++){
+    e = sim.enz[i];
+    if(e.state !== "free" || e.cool > 0) continue;
+    for(j = 0; j < sim.subs.length; j++){
+      s = sim.subs[j];
+      if(s.labelSample) continue;
+      var lim = e.r + s.r - 3;
+      var dx = s.x - e.x, dy = s.y - e.y;
+      if(dx * dx + dy * dy < lim * lim){
+        /* snap the substrate into the active site and bind */
+        e.ang = Math.atan2(dy, dx);
+        e.state = "bound";
+        e.timer = 0;
+        e.pulse = 0.62;
+        e.siteX = e.x + Math.cos(e.ang) * e.r * 0.62;
+        e.siteY = e.y + Math.sin(e.ang) * e.r * 0.62;
+        sim.subs.splice(j, 1);
+        break;
+      }
+    }
+  }
+
+  /* products */
+  for(i = sim.prods.length - 1; i >= 0; i--){
+    p = sim.prods[i];
+    p.life += dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if(p.type === "o"){
+      p.a += dt * 1.5;
+      p.vy -= Math.max(20, (CH - HEAD) / 4) * dt;   // buoyant gas rises
+      p.vx *= (1 - 0.9 * dt);
+      if(p.x < 8){ p.x = 8; p.vx = Math.abs(p.vx) * 0.5; }
+      if(p.x > CW - 8){ p.x = CW - 8; p.vx = -Math.abs(p.vx) * 0.5; }
+      /* the bubble reaches the liquid surface: absorb it into the gas space */
+      if(p.y - p.r <= HEAD + 1){
+        sim.collected++;
+        sim.pops.push({ x: clamp(p.x, 12, CW - 12), life: 0, max: 0.55 });
+        sim.plungerVel += 50;
+        sim.prods.splice(i, 1);
+        continue;
+      }
+    } else {
+      p.a += p.spin * dt;
+      p.vx *= (1 - 0.5 * dt);          // water drifts, then settles
+      p.vy *= (1 - 0.5 * dt);
+      var m = p.r + 8;
+      if(p.x < m){ p.x = m; p.vx = Math.abs(p.vx) * 0.8; }
+      if(p.x > CW - m){ p.x = CW - m; p.vx = -Math.abs(p.vx) * 0.8; }
+      if(p.y < HEAD + m){ p.y = HEAD + m; p.vy = Math.abs(p.vy) * 0.8; }
+      if(p.y > CH - m){ p.y = CH - m; p.vy = -Math.abs(p.vy) * 0.8; }
+      if(p.life > p.max) { sim.prods.splice(i, 1); continue; }
+    }
+  }
+  /* bound the product soup, dropping the oldest water first (never oxygen
+     that is still on its way to the surface) */
+  while(sim.prods.length > 150){
+    var wi = -1;
+    for(j = 0; j < sim.prods.length; j++){
+      if(sim.prods[j].type === "w"){ wi = j; break; }
+    }
+    if(wi < 0){
+      var oldest = sim.prods[0];
+      if(oldest && oldest.type === "o"){
+        sim.collected++;
+        sim.pops.push({ x: clamp(oldest.x, 12, CW - 12), life: 0, max: 0.55 });
+      }
+      sim.prods.splice(0, 1);
+    }
+    else sim.prods.splice(wi, 1);
+  }
+
+  for(i = sim.sparks.length - 1; i >= 0; i--){
+    sim.sparks[i].life += dt;
+    if(sim.sparks[i].life > sim.sparks[i].max) sim.sparks.splice(i, 1);
+  }
+  for(i = sim.pops.length - 1; i >= 0; i--){
+    sim.pops[i].life += dt;
+    if(sim.pops[i].life > sim.pops[i].max) sim.pops.splice(i, 1);
+  }
+
+  updateChips();
+}
+
+function drawPair(x, y, a, r, c1, c2, gap){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(a);
+  ctx.beginPath(); ctx.arc(-gap / 2, 0, r, 0, 6.2832); ctx.fillStyle = c1; ctx.fill();
+  ctx.beginPath(); ctx.arc( gap / 2, 0, r, 0, 6.2832); ctx.fillStyle = c2; ctx.fill();
+  ctx.restore();
+}
+
+/* Position of the plunger seal on the horizontal barrel strip: 0–10 mL
+   across the strip, with the 3.0 mL of mixture fixed at the closed left end. */
+function plungerBaseX(v){
+  var gx0 = 12, gx1 = CW - 12;
+  var W = Math.max(40, (gx1 - 16) - gx0);
+  return gx0 + W * clamp(v / VMAX, 0, 1);
+}
+function plungerX(){
+  return clamp(plungerBaseX(readingAt(curT)) + (sim.plungerNudge || 0), 16, CW - 14);
+}
+
+function rrPath(x, y, w, h, r){
+  ctx.beginPath();
+  if(ctx.roundRect){ ctx.roundRect(x, y, w, h, r); }
+  else { ctx.rect(x, y, w, h); }
+}
+
+/* Geometry shared by the drawing and the test hook. */
+function headGeometry(){
+  var gx0 = 12, gx1 = CW - 12;
+  var gTop = 5, gBot = HEAD;
+  var bh = Math.max(16, gBot - gTop);
+  var W = Math.max(40, (gx1 - 16) - gx0);
+  var sealX = clamp(plungerX(), gx0 + 4, gx1 - 10);
+  var liquidW = W * (MIXTURE / VMAX);   // fixed 3.0 mL of mixture at the left
+  var liquidEnd = gx0 + liquidW;
+  var oxStart = liquidEnd;
+  var oxW = Math.max(0, sealX - oxStart);
+  var latTop = gTop + 15;
+  var latBot = gBot - 18;
+  var maxRows = Math.max(1, Math.floor(Math.max(0, latBot - latTop) / 8.2) + 1);
+  var maxCols = Math.min(24, oxW >= 18 ? Math.floor((oxW - 8) / 11) : 0);
+  var cap = Math.min(60, Math.max(0, maxCols * maxRows));
+  var n = Math.min(sim.collected, cap);
+  var rows = n > 0 ? Math.min(maxRows, Math.ceil(n / Math.max(1, maxCols))) : 1;
+  var cols = n > 0 ? Math.ceil(n / rows) : 0;
+  var xStep = cols > 1 ? (oxW - 12) / (cols - 1) : 0;
+  var firstX = cols > 1 ? oxStart + 6 : oxStart + oxW / 2;
+  var lastCol = n > 0 ? (n - 1) % Math.max(1, cols) : 0;
+  var lastRow = n > 0 ? Math.floor((n - 1) / Math.max(1, cols)) : 0;
+  return {
+    gx0: gx0, gx1: gx1, gTop: gTop, gBot: gBot, bh: bh,
+    cy: gTop + bh / 2, W: W, sealX: sealX,
+    liquidW: liquidW, liquidEnd: liquidEnd, oxStart: oxStart, oxW: oxW,
+    pocketW: Math.max(0, sealX - liquidEnd),
+    zeroX: oxStart, latTop: latTop, latBot: latBot,
+    rows: rows, cols: cols, maxRows: maxRows, maxCols: maxCols,
+    xStep: xStep, firstX: firstX, stepY: 8.2, cap: cap, n: n,
+    o2MaxX: cols > 0 && n > 0 ? firstX + lastCol * xStep + 6 : oxStart,
+    o2MinY: n > 0 ? latTop - 3.6 : gTop,
+    o2MaxY: n > 0 ? latTop + lastRow * 8.2 + 3.6 : gTop
+  };
+}
+
+/* The sealed gas headspace across the top: the fixed 3.0 mL liquid plug, the
+   oxygen pocket (zero width at 0 min) with O2 pairs, a solid plunger body
+   behind the seal, the barrel wall and a mL tag matching Panel 1's reading. */
+function drawHeadspace(){
+  var h = headGeometry();
+  var gx0 = h.gx0, gx1 = h.gx1, gTop = h.gTop, gBot = h.gBot, bh = h.bh;
+  var sealX = h.sealX;
+
+  /* barrel interior */
+  ctx.fillStyle = "#f8fbfd";
+  rrPath(gx0, gTop, gx1 - gx0, bh, 5);
+  ctx.fill();
+
+  /* fixed 3.0 mL liquid plug at the closed left end */
+  if(h.liquidW > 0){
+    var lg = ctx.createLinearGradient(0, gTop, 0, gBot);
+    lg.addColorStop(0, "#fdf8ea");
+    lg.addColorStop(1, "#f5e6c0");
+    ctx.fillStyle = lg;
+    ctx.fillRect(gx0 + 1, gTop + 1, Math.max(0, h.liquidW - 1), bh - 2);
+    ctx.strokeStyle = "rgba(217,164,65,.45)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(h.liquidEnd, gTop + 1);
+    ctx.lineTo(h.liquidEnd, gBot - 1);
+    ctx.stroke();
+  }
+
+  /* oxygen gas pocket: zero width at 0 min, opens between liquid and seal */
+  if(h.oxW > 0){
+    var og = ctx.createLinearGradient(0, gTop, 0, gBot);
+    og.addColorStop(0, "#eefbf4");
+    og.addColorStop(1, "#d3f1e2");
+    ctx.fillStyle = og;
+    ctx.fillRect(h.oxStart + 1, gTop + 1, Math.max(0, h.oxW - 1), bh - 2);
+  }
+
+  /* everything to the right of the seal is solid plunger hardware, not space */
+  var bodyX = sealX + 2;
+  var bodyW = Math.max(0, gx1 - bodyX);
+  if(bodyW > 0){
+    var bg = ctx.createLinearGradient(0, gTop, 0, gBot);
+    bg.addColorStop(0, "#eef3f8");
+    bg.addColorStop(0.55, "#d8e2ed");
+    bg.addColorStop(1, "#c3d0df");
+    ctx.fillStyle = bg;
+    ctx.fillRect(bodyX, gTop + 1, bodyW, bh - 2);
+
+    /* faint diagonal hatching makes the body read as solid material */
+    ctx.save();
+    ctx.beginPath(); ctx.rect(bodyX, gTop + 1, bodyW, bh - 2); ctx.clip();
+    ctx.strokeStyle = "rgba(100,116,139,.13)";
+    ctx.lineWidth = 1;
+    for(var hx = bodyX - bh; hx < gx1; hx += 9){
+      ctx.beginPath();
+      ctx.moveTo(hx, gBot - 2);
+      ctx.lineTo(hx + bh, gTop + 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* central rod highlight */
+    ctx.fillStyle = "rgba(255,255,255,.38)";
+    ctx.fillRect(bodyX, h.cy - 1, bodyW, 2);
+
+    /* handle at the far right */
+    var hw = 9;
+    ctx.fillStyle = "#7e8c9f";
+    rrPath(gx1 - hw - 1, gTop + 2, hw, bh - 4, 3);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.28)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(gx1 - hw + 2, gTop + 5);
+    ctx.lineTo(gx1 - hw + 2, gBot - 5);
+    ctx.moveTo(gx1 - 4, gTop + 5);
+    ctx.lineTo(gx1 - 4, gBot - 5);
+    ctx.stroke();
+  }
+
+  /* a few graduations: 3 → 10 mL of the barrel */
+  ctx.strokeStyle = "#a9b6c6";
+  ctx.lineWidth = 1;
+  for(var v = 3; v <= 10; v++){
+    var gx = clamp(plungerBaseX(v), gx0 + 3, gx1 - 3);
+    ctx.beginPath();
+    ctx.moveTo(gx, gTop + 1);
+    ctx.lineTo(gx, gTop + (v % 2 === 0 ? 6 : 4));
+    ctx.stroke();
+  }
+
+  /* barrel wall: closed left end, open right end where the rod leaves */
+  ctx.strokeStyle = "#b8c4d4";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(gx1, gTop);
+  ctx.lineTo(gx0 + 7, gTop);
+  ctx.quadraticCurveTo(gx0, gTop, gx0, gTop + 7);
+  ctx.lineTo(gx0, gBot);
+  ctx.stroke();
+
+  /* tiny labels, inside the parts they name */
+  ctx.font = "600 7px Inter, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  if(h.liquidW > 40){
+    ctx.fillStyle = "rgba(169,123,18,.55)";
+    ctx.fillText("liquid", gx0 + h.liquidW / 2, gTop + 9.5);
+  }
+  ctx.textAlign = "start";
+
+  /* O2 molecules spread through the oxygen segment, packed in rows */
+  if(h.n > 0 && h.cols > 0){
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(h.oxStart, gTop + 1, h.oxW, bh - 2);
+    ctx.clip();
+    for(var i = 0; i < h.n; i++){
+      var row = Math.floor(i / h.cols);
+      var col = i % h.cols;
+      var dx = h.firstX + col * h.xStep;
+      var dy = h.latTop + row * h.stepY;
+      drawPair(dx, dy, (row + col) % 2 ? 0.55 : -0.35, 3.6, "#4ade80", "#22c55e", 4.8);
+    }
+    ctx.restore();
+  }
+
+  /* gas-space label drawn above the O2 lattice */
+  if(h.oxW > 64){
+    ctx.font = "600 7px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(251,253,254,.9)";
+    ctx.strokeText("gas space", h.oxStart + h.oxW / 2, gTop + 9.5);
+    ctx.fillStyle = "rgba(15,118,110,.7)";
+    ctx.fillText("gas space", h.oxStart + h.oxW / 2, gTop + 9.5);
+    ctx.textAlign = "start";
+  }
+
+  /* sealed plunger seal */
+  var grad = ctx.createLinearGradient(sealX - 4, 0, sealX + 4, 0);
+  grad.addColorStop(0, "#7e8c9f");
+  grad.addColorStop(1, "#5b6b80");
+  ctx.fillStyle = grad;
+  rrPath(sealX - 3.5, gTop + 2, 7, Math.max(8, bh - 4), 2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.18)";
+  ctx.fillRect(sealX - 1.5, gTop + 4, 2, Math.max(4, bh - 8));
+
+  /* faint dashed line at the 0-minute seal position */
+  ctx.save();
+  ctx.setLineDash([2, 3]);
+  ctx.strokeStyle = "rgba(100,116,139,.42)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(h.zeroX, gTop + 2);
+  ctx.lineTo(h.zeroX, gBot - 2);
+  ctx.stroke();
+  ctx.restore();
+
+  /* double-headed arrow for the oxygen gained so far */
+  var gain = Math.max(0, readingAt(curT) - BASE);
+  if(gain > 0.08 && h.oxW > 16){
+    var ay = gBot - 8;
+    var ax0 = h.zeroX + 1, ax1 = sealX - 2;
+    ctx.strokeStyle = "rgba(15,118,110,.55)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ax0, ay);
+    ctx.lineTo(ax1, ay);
+    ctx.moveTo(ax0, ay); ctx.lineTo(ax0 + 4, ay - 3);
+    ctx.moveTo(ax0, ay); ctx.lineTo(ax0 + 4, ay + 3);
+    ctx.moveTo(ax1, ay); ctx.lineTo(ax1 - 4, ay - 3);
+    ctx.moveTo(ax1, ay); ctx.lineTo(ax1 - 4, ay + 3);
+    ctx.stroke();
+
+    var atxt = "+" + gain.toFixed(1) + " mL O₂";
+    ctx.font = "600 6.5px Inter, system-ui, sans-serif";
+    var atw = ctx.measureText(atxt).width;
+    if(h.oxW > atw + 18){
+      ctx.textAlign = "center";
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(251,253,254,.85)";
+      ctx.strokeText(atxt, (h.zeroX + sealX) / 2, ay - 3);
+      ctx.fillStyle = "rgba(15,118,110,.8)";
+      ctx.fillText(atxt, (h.zeroX + sealX) / 2, ay - 3);
+      ctx.textAlign = "start";
+    }
+  }
+
+  /* mL tag on the plunger, matching Panel 1's #readTxt */
+  var tag = fmt(readingAt(curT), 1) + " mL";
+  ctx.font = "600 7.5px Inter, system-ui, sans-serif";
+  var tw = ctx.measureText(tag).width + 10;
+  var tx = clamp(sealX - tw / 2, 2, CW - tw - 2);
+  ctx.fillStyle = "rgba(255,255,255,.96)";
+  rrPath(tx, 1, tw, 13, 6.5);
+  ctx.fill();
+  ctx.strokeStyle = "#dbe3ec";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#0f766e";
+  ctx.fillText(tag, tx + tw / 2, 10);
+  ctx.textAlign = "start";
+
+  /* clear liquid-surface line */
+  ctx.strokeStyle = "#7dd3fc";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(0, gBot); ctx.lineTo(CW, gBot); ctx.stroke();
+  ctx.fillStyle = "rgba(125,211,252,.10)";
+  ctx.fillRect(0, gBot, CW, 3);
+}
+
+function drawLiquidBody(){
+  var y = HEAD + 2;
+  var h = CH - y - 4;
+  if(h < 24) return;
+  var lg = ctx.createLinearGradient(0, y, 0, CH);
+  lg.addColorStop(0, "rgba(251,245,229,.62)");
+  lg.addColorStop(1, "rgba(246,237,211,.32)");
+  ctx.fillStyle = lg;
+  rrPath(6, y, CW - 12, h, 9);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(217,164,65,.20)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,.55)";
+  ctx.beginPath();
+  ctx.moveTo(14, y + 2);
+  ctx.lineTo(CW - 14, y + 2);
+  ctx.stroke();
+}
+
+function drawSpeciesLabel(text, x, y, color){
+  ctx.font = "600 8px Inter, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.lineWidth = 2.8;
+  ctx.strokeStyle = "rgba(251,253,254,.92)";
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+  ctx.textAlign = "start";
+}
+
+/* In-place species labels anchored to fixed sample molecules. */
+function drawInPlaceLabels(){
+  var s = sim.labelSub;
+  if(s && s.x > 4 && s.x < CW - 4 && s.y > HEAD + 4 && s.y < CH - 4){
+    var lx = s.x + s.r + 15;
+    if(lx > CW - 26) lx = s.x - s.r - 15;
+    var ly = clamp(s.y - s.r - 4, HEAD + 11, CH - 6);
+    drawSpeciesLabel("H₂O₂", lx, ly, "#b45309");
+  }
+  var e = sim.labelEnz;
+  if(e){
+    var ex = clamp(e.x, 34, CW - 34);
+    var ey = e.y - e.r - 9;
+    if(ey < HEAD + 11) ey = e.y + e.r + 15;
+    ey = clamp(ey, HEAD + 11, CH - 6);
+    drawSpeciesLabel("catalase", ex, ey, "#0f766e");
+  }
+}
+
+function drawSim(){
+  if(!CW || !CH || CH < 60) return;
+  ctx.clearRect(0, 0, CW, CH);
+
+  /* subtle background dots */
+  ctx.fillStyle = "#e7eef5";
+  for(var gx = 18; gx < CW; gx += 26){
+    for(var gy = 16; gy < CH; gy += 26){
+      ctx.beginPath(); ctx.arc(gx, gy, 0.9, 0, 6.2832); ctx.fill();
+    }
+  }
+
+  drawLiquidBody();
+  drawHeadspace();
+
+  var i, p, e, s;
+
+  /* oxygen products (below the enzymes, rising to the top) */
+  for(i = 0; i < sim.prods.length; i++){
+    p = sim.prods[i];
+    if(p.type !== "o") continue;
+    var fadeO = clamp(1 - p.life / 5, 0.25, 1);
+    ctx.globalAlpha = fadeO;
+    drawPair(p.x, p.y, p.a, p.r, "#4ade80", "#22c55e", 5.4);
+    ctx.globalAlpha = 1;
+    /* tiny sparkle */
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r + 3.2, 0, 6.2832);
+    ctx.strokeStyle = "rgba(34,197,94,.25)"; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  /* substrates */
+  for(i = 0; i < sim.subs.length; i++){
+    s = sim.subs[i];
+    drawPair(s.x, s.y, s.a, s.r, "#fbbf24", "#f59e0b", 5.6);
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r + 2.6, 0, 6.2832);
+    ctx.fillStyle = "rgba(245,158,11,.10)"; ctx.fill();
+  }
+
+  /* enzymes */
+  var labels = [];
+  for(i = 0; i < sim.enz.length; i++){
+    e = sim.enz[i];
+    var gapHalf = e.state === "bound" ? 0.30 : 0.55;
+    var start = e.ang + gapHalf;
+    var end = e.ang - gapHalf + Math.PI * 2;
+
+    /* soft halo */
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.r + 5, 0, 6.2832);
+    ctx.fillStyle = e.state === "bound" ? "rgba(13,148,136,.16)" : "rgba(13,148,136,.07)";
+    ctx.fill();
+
+    /* body */
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.r, start, end, false);
+    ctx.closePath();
+    var grd = ctx.createLinearGradient(e.x - e.r, e.y - e.r, e.x + e.r, e.y + e.r);
+    grd.addColorStop(0, "#2dd4bf");
+    grd.addColorStop(1, "#0d9488");
+    ctx.fillStyle = grd;
+    ctx.fill();
+    ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 1.4; ctx.stroke();
+
+    /* inner texture */
+    ctx.beginPath(); ctx.arc(e.x - 3, e.y + 3, e.r * 0.32, 0, 6.2832);
+    ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.fill();
+
+    if(e.state === "bound"){
+      /* substrate sitting in the active site */
+      drawPair(e.siteX, e.siteY, e.ang, 4.6, "#fbbf24", "#f59e0b", 5.4);
+      /* pulsing complex ring */
+      var ph = 1 - (e.timer / 0.62);
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r + 6 + (1 - ph) * 3, 0, 6.2832);
+      ctx.strokeStyle = "rgba(217,119,6," + (0.15 + 0.5 * ph).toFixed(2) + ")";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      /* E–S label (drawn after all enzymes so nothing covers it) */
+      var ly = e.y + e.r + 15;
+      if(ly > CH - 6) ly = e.y - e.r - 6;
+      if(ly < HEAD + 9) ly = Math.min(CH - 5, e.y + e.r + 15);
+      labels.push([clamp(e.x, 50, Math.max(50, CW - 50)), ly]);
+    }
+  }
+
+  /* complex labels on top */
+  ctx.font = "600 9px Inter, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  for(i = 0; i < labels.length; i++){
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(251,253,254,.85)";
+    ctx.strokeText("E–S complex", labels[i][0], labels[i][1]);
+    ctx.fillStyle = "#b45309";
+    ctx.fillText("E–S complex", labels[i][0], labels[i][1]);
+  }
+  ctx.textAlign = "start";
+
+  /* water products — drawn after the enzymes so nothing can hide them */
+  ctx.textAlign = "center";
+  for(i = 0; i < sim.prods.length; i++){
+    p = sim.prods[i];
+    if(p.type !== "w") continue;
+    var fadeW = p.life > p.max - 1.8 ? clamp((p.max - p.life) / 1.8, 0, 1) : 1;
+    var fadeIn = clamp(p.life / 0.25, 0, 1);
+    var wa = 0.95 * fadeW * fadeIn;
+    if(wa <= 0.01) continue;
+    ctx.globalAlpha = wa;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r + 3.6, 0, 6.2832);
+    ctx.fillStyle = "rgba(96,165,250,.16)"; ctx.fill();
+    drawPair(p.x, p.y, p.a, p.r, "#93c5fd", "#3b82f6", 4.4);
+    ctx.globalAlpha = 1;
+    if(p.tag && fadeW > 0.3){
+      var lx = clamp(p.x, 16, CW - 16);
+      var ly = p.y + p.r + 9;
+      if(ly > CH - 4) ly = p.y - p.r - 5;
+      ctx.font = "600 8px Inter, system-ui, sans-serif";
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(251,253,254,.9)";
+      ctx.strokeText("H₂O", lx, ly);
+      ctx.fillStyle = "#2563eb";
+      ctx.fillText("H₂O", lx, ly);
+    }
+  }
+  ctx.textAlign = "start";
+
+  /* surface puffs where oxygen enters the gas space */
+  for(i = 0; i < sim.pops.length; i++){
+    var po = sim.pops[i];
+    var pk = po.life / po.max;
+    ctx.beginPath();
+    ctx.arc(po.x, HEAD, 3 + pk * 17, 0, 6.2832);
+    ctx.strokeStyle = "rgba(34,197,94," + (0.65 * (1 - pk)).toFixed(2) + ")";
+    ctx.lineWidth = 2 * (1 - pk);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(po.x, HEAD, 1.5 + pk * 6, 0, 6.2832);
+    ctx.strokeStyle = "rgba(125,211,252," + (0.55 * (1 - pk)).toFixed(2) + ")";
+    ctx.lineWidth = 1.2 * (1 - pk);
+    ctx.stroke();
+  }
+
+  /* reaction sparks */
+  for(i = 0; i < sim.sparks.length; i++){
+    var sp = sim.sparks[i];
+    var k = sp.life / sp.max;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, 8 + k * 20, 0, 6.2832);
+    ctx.strokeStyle = "rgba(34,197,94," + (0.5 * (1 - k)).toFixed(2) + ")";
+    ctx.lineWidth = 2 * (1 - k);
+    ctx.stroke();
+  }
+
+  /* species labels, on top of the molecules */
+  drawInPlaceLabels();
+
+  /* counter, in the solution zone's top-right so the plunger never covers it */
+  ctx.font = "600 10px Inter, system-ui, sans-serif";
+  var label = "O₂ in gas space: " + sim.collected;
+  var tw2 = ctx.measureText(label).width + 14;
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  if(ctx.roundRect){ ctx.roundRect(CW - tw2 - 8, HEAD + 5, tw2, 18, 9); }
+  else { ctx.rect(CW - tw2 - 8, HEAD + 5, tw2, 18); }
+  ctx.fill();
+  ctx.strokeStyle = "#eef2f7";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#64748b";
+  ctx.fillText(label, CW - 15, HEAD + 18);
+  ctx.textAlign = "start";
+
+  /* one-off hint for the never-played state */
+  if(!sim.started){
+    var hint = "Press ▶ Play to run the reaction";
+    ctx.font = "600 10.5px Inter, system-ui, sans-serif";
+    var hw = ctx.measureText(hint).width + 22;
+    var hx = CW / 2 - hw / 2, hy = CH - 30;
+    if(hy < 8) hy = 8;
+    ctx.fillStyle = "rgba(255,255,255,.93)";
+    ctx.beginPath();
+    if(ctx.roundRect){ ctx.roundRect(hx, hy, hw, 21, 10.5); }
+    else { ctx.rect(hx, hy, hw, 21); }
+    ctx.fill();
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#64748b";
+    ctx.fillText(hint, CW / 2, hy + 14);
+    ctx.textAlign = "start";
+  }
+}
+
+/* =========================================================
+   RENDER / LOOP
+   ========================================================= */
+function paintStats(){
+  var v = readingAt(curT);
+  var o2 = Math.max(0, v - BASE);
+  var r = rateAt(curT);
+  document.getElementById("s-time").innerHTML = curT.toFixed(1) + "<em>min</em>";
+  document.getElementById("s-vol").innerHTML = fmt(v, 1) + "<em>mL</em>";
+  document.getElementById("s-o2").innerHTML = fmt(o2, 1) + "<em>mL</em>";
+  document.getElementById("s-rate").innerHTML = fmt(Math.max(0, r), 2) + "<em>mL/min</em>";
+  document.getElementById("sliderVal").textContent = curT.toFixed(1) + " min";
+}
+
+function paintCharts(){
+  drawTop();
+  drawBot();
+}
+
+function refresh(){
+  paintTable();
+  updateFooter();
+  paintStats();
+  if(!playing){
+    syncSubPopulation();
+    updateChips();
+  }
+  paintCharts();
+  updateSyringe(readingAt(curT));
+}
+
+function setTime(t){
+  curT = clamp(t, 0, TMAX);
+  var sl = document.getElementById("timeSlider");
+  sl.value = curT;
+  refresh();
+}
+
+var lastFrame = performance.now(), lastPaint = 0;
+function frame(now){
+  var dt = Math.min(0.06, (now - lastFrame) / 1000);
+  lastFrame = now;
+
+  if(playing){
+    curT += dt * 0.55;                    // 10 min of experiment in ~18 s
+    if(curT >= TMAX){ curT = TMAX; pause(); }
+    document.getElementById("timeSlider").value = curT;
+    updateSim(dt);
+  }
+
+  drawSim();
+
+  if(now - lastPaint > 85){
+    lastPaint = now;
+    refresh();
+  }
+  requestAnimationFrame(frame);
+}
+
+function pause(){
+  playing = false;
+  sim.plungerNudge = 0;
+  sim.plungerVel = 0;
+  document.getElementById("playBtn").textContent = "▶ Play";
+  if(sim.init){
+    syncSubPopulation();
+    updateChips();
+  }
+}
+function play(){
+  if(curT >= TMAX - 0.001){ curT = 0; initSim(); }
+  playing = true;
+  sim.started = true;
+  document.getElementById("playBtn").textContent = "❚❚ Pause";
+}
+
+/* =========================================================
+   WIRING
+   ========================================================= */
+function init(){
+  seed();
+  buildSyringe();
+  grabEls();
+  buildTable();
+  loadIntoInputs();
+  buildPanelTools();
+  updateLayout();
+  sizeCanvas();
+  initSim();
+  refresh();
+
+  document.getElementById("playBtn").addEventListener("click", function(){
+    playing ? pause() : play();
+  });
+  document.getElementById("resetTime").addEventListener("click", function(){
+    pause(); initSim(); setTime(0);
+  });
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    pause(); clearAll(); initSim(); loadIntoInputs(); setTime(0);
+  });
+  document.getElementById("exampleBtn").addEventListener("click", function(){
+    pause(); seed(); initSim(); loadIntoInputs(); setTime(0);
+  });
+
+  function wireSeries(id, which){
+    var input = document.getElementById(id);
+    var label = input.parentNode;
+    input.addEventListener("change", function(){
+      if(which === "data") showData = input.checked;
+      else if(which === "model") showExpected = input.checked;
+      else showRate = input.checked;
+      label.classList.toggle("is-on", input.checked);
+      paintCharts();
+    });
+  }
+  wireSeries("serData", "data");
+  wireSeries("serModel", "model");
+  wireSeries("serRate", "rate");
+
+  document.getElementById("trayAll").addEventListener("click", showAllPanels);
+
+  var slider = document.getElementById("timeSlider");
+  slider.addEventListener("input", function(){
+    pause();
+    curT = Number(slider.value);
+    refresh();
+    drawSim();
+  });
+
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && maxPanel){ setMax(null); return; }
+    if(e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+    if(e.code === "Space"){ e.preventDefault(); playing ? pause() : play(); }
+  });
+
+  var ro = new ResizeObserver(function(){
+    sizeCanvas();
+    drawSim();
+    paintCharts();
+  });
+  ro.observe(document.querySelector(".canvas-wrap"));
+  var ro2 = new ResizeObserver(function(){ paintCharts(); });
+  ro2.observe(document.getElementById("chartTop"));
+  window.addEventListener("resize", function(){
+    sizeCanvas(); paintCharts();
+  });
+
+  requestAnimationFrame(frame);
+}
+
+/* expose a tiny hook so the page can be tested headlessly */
+window.__catalase = {
+  setTime: setTime,
+  rows: function(){ return rows; },
+  setRow: function(t, v){ rows[t].v = v; var tr = tbody.querySelector('tr[data-t="' + t + '"] input'); if(tr) tr.value = fmt(v, 1); refresh(); },
+  simState: function(){
+    var hg = headGeometry();
+    return {
+      playing: playing,
+      enz: sim.enz.map(function(e){ return [Math.round(e.x * 100) / 100, Math.round(e.y * 100) / 100]; }),
+      subs: sim.subs.length,
+      bound: sim.enz.filter(function(e){ return e.state === "bound"; }).length,
+      water: sim.prods.filter(function(p){ return p.type === "w"; }).length,
+      o2: sim.o2,
+      collected: sim.collected,
+      o2Visual: hg.n,
+      o2Cap: hg.cap,
+      o2MaxX: Math.round(hg.o2MaxX * 100) / 100,
+      o2MinY: Math.round(hg.o2MinY * 100) / 100,
+      o2MaxY: Math.round(hg.o2MaxY * 100) / 100,
+      barrelTop: hg.gTop,
+      pocketW: Math.round(hg.pocketW * 100) / 100,
+      oxygenW: Math.round(hg.oxW * 100) / 100,
+      liquidW: Math.round(hg.liquidW * 100) / 100,
+      liquidEnd: Math.round(hg.liquidEnd * 100) / 100,
+      h2o2Label: !!sim.labelSub,
+      catalaseLabel: !!sim.labelEnz,
+      waterLabels: sim.prods.filter(function(p){ return p.type === "w" && p.tag && p.life < p.max - 1.8; }).length,
+      sealX: Math.round(hg.sealX * 100) / 100,
+      zeroLineX: Math.round(hg.zeroX * 100) / 100,
+      o2Above: sim.prods.filter(function(p){ return p.type === "o" && p.y - p.r <= HEAD + 1; }).length,
+      waterAbove: sim.prods.filter(function(p){ return p.type === "w" && p.y - p.r <= HEAD; }).length,
+      plungerX: Math.round(plungerX() * 100) / 100,
+      plungerNudge: Math.round(sim.plungerNudge * 100) / 100,
+      plungerRead: Math.round(readingAt(curT) * 1000) / 1000,
+      surfaceY: Math.round(HEAD * 100) / 100,
+      t: curT,
+      started: !!sim.started
+    };
+  }
+};
+
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+
+})();
+</script>
+</body>
+</html>
